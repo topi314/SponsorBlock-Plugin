@@ -6,6 +6,20 @@ A [Lavalink](https://github.com/lavalink-devs/Lavalink) plugin
 to skip [SponsorBlock](https://sponsor.ajay.app) segments in [YouTube](https://youtube.com) videos
 and provide information about [chapters](https://support.google.com/youtube/answer/9884579)
 
+## Summary
+
+* [Usage](#usage)
+* [API](#api)
+    * [Common Types](#common-types)
+    * [Get Categories](#get-categories)
+    * [Put Categories](#put-categories)
+    * [Delete Categories](#delete-categories)
+    * [Events](#events)
+        * [Segments Loaded](#segments-loaded-event)
+        * [Segment Skipped](#segment-skipped-event)
+        * [Chapters Loaded](#chapters-loaded-event)
+        * [Chapter Started](#chapter-started-event)
+
 ## Usage
 
 > **Warning** This plugin requires Lavalink v4 beta 3 or higher
@@ -69,11 +83,13 @@ A chapter of the track.
 | `name`     | string | The chapter name.                                 |
 | `start`    | int    | The start time of this chapter. (in milliseconds) |
 | `end`      | int    | The end time of this chapter. (in milliseconds)   |
-| `duration` | string | The duration of the chapter. (in milliseconds)    |
+| `duration` | int    | The duration of the chapter. (in milliseconds)    |
+
+---
 
 #### Get Categories
 
-Get the categories that will be currently skipped.
+Get the categories that are currently skipped for the player.
 
 ```http
 GET /v4/sessions/{sessionId}/players/{guildId}/sponsorblock/categories
@@ -98,11 +114,14 @@ List of [Categories](#categories)
 
 404 Not Found:
 
-- If there is no track playing in the guild
+- If the session does not exist
+- If no categories have been set for the guild
+
+---
 
 #### Put Categories
 
-Add new categories to skip.
+Set the categories to skip for the player. This replaces any previously set categories.
 
 ```http
 PUT /v4/sessions/{sessionId}/players/{guildId}/sponsorblock/categories
@@ -125,38 +144,31 @@ List of [Categories](#categories)
 
 Response:
 
-204 No Content: Success
+200 OK: Success (empty body)
+
+404 Not Found:
+
+- If the session does not exist
+
+---
 
 #### Delete Categories
 
-Delete categories that will no longer be skipped.
+Remove all categories for the player, so no segments will be skipped anymore.
 
 ```http
 DELETE /v4/sessions/{sessionId}/players/{guildId}/sponsorblock/categories
 ```
 
-Request:
-List of [Categories](#categories)
-
-<details>
-<summary>Example Payload</summary>
-
-```json
-[
-    "sponsor",
-    "selfpromo"
-]
-```
-
-</details>
-
 Response:
 
-204 No Content: Success
+200 OK: Success (empty body)
+
+---
 
 #### Events
 
-> **note** All events follow the default arguments for the event op: https://lavalink.dev/api/websocket.html#event-op
+> **Note** All events follow the default arguments for the event op: https://lavalink.dev/api/websocket.html#event-op
 
 ##### Segments Loaded Event
 
@@ -188,6 +200,8 @@ Type name: `SegmentsLoaded`
 
 </details>
 
+---
+
 ##### Segment Skipped Event
 
 This event is dispatched when a segment is skipped.
@@ -216,6 +230,8 @@ Type name: `SegmentSkipped`
 
 </details>
 
+---
+
 ##### Chapters Loaded Event
 
 This event is dispatched when the chapters for a track have been loaded.
@@ -239,13 +255,15 @@ Type name: `ChaptersLoaded`
       "name": "Prelude",
       "start": 0,
       "end": 0,
-      "duration": "0"
+      "duration": 0
     }
   ]
 }
 ```
 
 </details>
+
+---
 
 ##### Chapter Started Event
 
@@ -269,7 +287,7 @@ Type name: `ChapterStarted`
     "name": "Prelude",
     "start": 0,
     "end": 0,
-    "duration": "0"
+    "duration": 0
   }
 }
 ```
