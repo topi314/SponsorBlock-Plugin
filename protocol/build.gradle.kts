@@ -17,6 +17,14 @@ kotlin {
         nodejs()
     }
 
+    publishing {
+        publications {
+            withType<MavenPublication> {
+                artifactId = "sponsorblock-$artifactId"
+            }
+        }
+    }
+
     sourceSets {
         commonMain {
             dependencies {

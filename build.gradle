@@ -8,10 +8,9 @@ plugins {
 	id "org.jetbrains.kotlin.plugin.serialization" version "1.9.0"
 }
 
-group "com.github.topi314.sponsorblock"
-
 def (versionStr, isSnapshot) = getGitVersion()
 allprojects {
+	group "com.github.topi314.sponsorblock"
 	version versionStr
 }
 println "Version: " + versionStr
@@ -45,6 +44,8 @@ dependencies {
 }
 
 allprojects {
+	apply plugin: "maven-publish"
+
 	publishing {
 		publications {
 			withType(MavenPublication).configureEach {
